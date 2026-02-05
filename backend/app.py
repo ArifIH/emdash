@@ -6,7 +6,6 @@ import csv
 from db import init_db, DB_PATH, get_conn
 
 app = Flask(__name__)
-CORS(app)
 
 # Siapkan database saat aplikasi mulai
 init_db()
