@@ -1,0 +1,5 @@
+indicator;target;actual;unit;period_type
+Preventive Maintenance;100;85;persen;weekly
+Downtime Alat;5;12;jam;daily
+Tiket Servis Selesai;40;33;tiket;weekly
+Ketersediaan Sparepart;95;90;persen;monthly

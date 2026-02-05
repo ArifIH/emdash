@@ -1,0 +1,4 @@
+indicator;target;actual;unit
+Jumlah inspeksi;100;87;kali
+Defect rate;2;1,5;persen
+Kalibrasi alat;20;18;unit

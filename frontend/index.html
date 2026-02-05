@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>emdash - TV Dashboard</title>
+    <style>
+      :root {
+        --bg: #0b0f17;
+        --panel: #111827;
+        --panel2: #0f172a;
+        --border: rgba(255, 255, 255, 0.08);
+        --text: #e5e7eb;
+        --muted: rgba(229, 231, 235, 0.65);
+
+        --green: #22c55e;
+        --yellow: #f59e0b;
+        --red: #ef4444;
+
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        --radius: 18px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(
+            1200px 800px at 20% 10%,
+            rgba(59, 130, 246, 0.18),
+            transparent 55%
+          ),
+          radial-gradient(
+            900px 600px at 80% 0%,
+            rgba(34, 197, 94, 0.14),
+            transparent 55%
+          ),
+          var(--bg);
+        color: var(--text);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Arial,
+          "Noto Sans",
+          "Liberation Sans",
+          sans-serif;
+        overflow: hidden;
+      }
+
+      .wrap {
+        height: 100vh;
+        padding: 22px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* Top bar */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        background: rgba(17, 24, 39, 0.72);
+        backdrop-filter: blur(10px);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        min-height: 64px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 280px;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(
+          135deg,
+          rgba(59, 130, 246, 0.9),
+          rgba(34, 197, 94, 0.9)
+        );
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: #081018;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        overflow: hidden;
+      }
+      .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .brandText {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.05;
+      }
+      .brandText .t1 {
+        font-weight: 800;
+        font-size: 16px;
+      }
+      .brandText .t2 {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .centerInfo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: center;
+        flex: 1;
+        text-align: center;
+      }
+      .pill {
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(15, 23, 42, 0.6);
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .mode {
+        font-weight: 900;
+        font-size: 14px;
+        color: var(--text);
+      }
+      .clock {
+        min-width: 250px;
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .clock .time {
+        font-weight: 900;
+        font-size: 18px;
+        letter-spacing: 0.5px;
+      }
+      .clock .date {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* Content area */
+      .content {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        min-height: 0;
+      }
+      .slide {
+        height: 100%;
+        border: 1px solid var(--border);
+        background: rgba(17, 24, 39, 0.62);
+        backdrop-filter: blur(10px);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        position: relative;
+      }
+      .slideHeader {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: rgba(15, 23, 42, 0.45);
+      }
+      .slideTitle {
+        font-weight: 900;
+        letter-spacing: 0.4px;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(229, 231, 235, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+      }
+      .slideBody {
+        padding: 16px;
+        height: calc(100% - 56px);
+        overflow: hidden;
+      }
+
+      /* ALL layout */
+      .gridAll {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        height: 100%;
+      }
+      .card {
+        border: 1px solid var(--border);
+        background: rgba(15, 23, 42, 0.55);
+        border-radius: 16px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+        position: relative;
+      }
+      .cardTop {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .cardName {
+        font-weight: 950;
+        font-size: 15px;
+        letter-spacing: 0.5px;
+      }
+      .badge {
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(0, 0, 0, 0.2);
+        white-space: nowrap;
+      }
+      .kpiBig {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-top: 2px;
+      }
+      .kpiBig .pct {
+        font-weight: 1000;
+        font-size: 32px;
+        letter-spacing: 0.6px;
+      }
+      .kpiBig .meta {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .bar {
+        height: 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+      }
+      .bar > div {
+        height: 100%;
+        width: 0%;
+        background: rgba(229, 231, 235, 0.35);
+        border-right: 1px solid rgba(255, 255, 255, 0.18);
+      }
+
+      .miniList {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+      }
+      .miniRow {
+        display: grid;
+        grid-template-columns: 1fr 90px 90px 64px;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(0, 0, 0, 0.18);
+        min-height: 40px;
+      }
+      .miniRow .name {
+        font-size: 12px;
+        color: rgba(229, 231, 235, 0.9);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .miniRow .num {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .miniRow .chip {
+        justify-self: end;
+        font-weight: 900;
+        font-size: 11px;
+        padding: 5px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(0, 0, 0, 0.2);
+        min-width: 64px;
+        text-align: center;
+      }
+
+      /* Pair layout (QC / DM / SE) */
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        height: 100%;
+      }
+      .panel {
+        border: 1px solid var(--border);
+        background: rgba(15, 23, 42, 0.55);
+        border-radius: 16px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+      }
+      .panelHead {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .panelHead .title {
+        font-weight: 950;
+        letter-spacing: 0.5px;
+        font-size: 15px;
+      }
+      .panelBody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+      }
+      .barChart {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .barItem {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 12px;
+        align-items: center;
+      }
+      .barItem .label {
+        font-size: 12px;
+        color: rgba(229, 231, 235, 0.92);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .barStack {
+        height: 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+        position: relative;
+      }
+      .barStack .actual {
+        height: 100%;
+        width: 0%;
+        background: rgba(229, 231, 235, 0.34);
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .barStack .targetLine {
+        position: absolute;
+        top: -2px;
+        bottom: -2px;
+        width: 2px;
+        background: rgba(229, 231, 235, 0.55);
+        left: 90%;
+        opacity: 0.6;
+      }
+      .barNums {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        margin-top: 6px;
+      }
+
+      /* Insight */
+      .insight {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 14px;
+        height: 100%;
+      }
+      .insLeft,
+      .insRight {
+        border: 1px solid var(--border);
+        background: rgba(15, 23, 42, 0.55);
+        border-radius: 16px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+      }
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .item {
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(0, 0, 0, 0.18);
+        border-radius: 14px;
+        padding: 10px 12px;
+        display: grid;
+        grid-template-columns: 1fr 84px 84px 72px;
+        gap: 10px;
+        align-items: center;
+        min-height: 46px;
+      }
+      .item .n {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .item .v {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .item .s {
+        justify-self: end;
+        font-size: 11px;
+        font-weight: 950;
+        padding: 6px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        min-width: 72px;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.2);
+      }
+      .bigStat {
+        display: flex;
+        gap: 12px;
+        align-items: baseline;
+        margin-top: 6px;
+      }
+      .bigStat .num {
+        font-weight: 1000;
+        font-size: 34px;
+        letter-spacing: 0.6px;
+      }
+      .bigStat .desc {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      /* status colors */
+      .hijau {
+        color: var(--green);
+      }
+      .kuning {
+        color: var(--yellow);
+      }
+      .merah {
+        color: var(--red);
+      }
+      .badge.hijau {
+        background: rgba(34, 197, 94, 0.12);
+        border-color: rgba(34, 197, 94, 0.3);
+      }
+      .badge.kuning {
+        background: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.3);
+      }
+      .badge.merah {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.3);
+      }
+      .chip.hijau,
+      .item .s.hijau {
+        background: rgba(34, 197, 94, 0.12);
+        border-color: rgba(34, 197, 94, 0.3);
+      }
+      .chip.kuning,
+      .item .s.kuning {
+        background: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.3);
+      }
+      .chip.merah,
+      .item .s.merah {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.3);
+      }
+
+      /* footer line */
+      .foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        background: rgba(15, 23, 42, 0.55);
+        border-radius: var(--radius);
+        color: var(--muted);
+        font-size: 12px;
+        box-shadow: var(--shadow);
+        min-height: 44px;
+      }
+
+      /* TV safe sizing */
+      @media (max-width: 1280px) {
+        .gridAll {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 980px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+        .insight {
+          grid-template-columns: 1fr;
+        }
+        .clock {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" id="logoBox" title="Logo Perusahaan">
+            <!-- Kalau kamu punya logo: taruh file di folder frontend, lalu uncomment:
+          <img src="logo.png" alt="logo"> -->
+            EM
+          </div>
+          <div class="brandText">
+            <div class="t1">Electromed Performance Monitor</div>
+            <div class="t2">Auto-rotate • Data dari backend (SQLite)</div>
+          </div>
+        </div>
+
+        <div class="centerInfo">
+          <span class="pill">Mode</span>
+          <span class="mode" id="modeText">ALL</span>
+          <span class="pill" id="netText">API: 127.0.0.1:5000</span>
+        </div>
+
+        <div class="clock">
+          <div class="time" id="timeText">--:--:--</div>
+          <div class="date" id="dateText">----</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="slide">
+          <div class="slideHeader">
+            <div class="slideTitle">
+              <span class="dot"></span>
+              <span id="slideTitle">ALL OVERVIEW</span>
+            </div>
+            <div class="small" id="slideSub">Update otomatis dari database</div>
+          </div>
+          <div class="slideBody" id="slideBody">
+            <!-- render here -->
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <div id="statusLine">Menunggu data…</div>
+        <div id="cycleLine">Rotasi: 20 detik per layar</div>
+      </div>
+    </div>
+
+    <script>
+      const API = "http://127.0.0.1:5000";
+
+      const MODES = [
+        {
+          key: "all",
+          title: "ALL OVERVIEW",
+          sub: "Q C D M S E",
+          duration: 5000,
+        },
+        {
+          key: "qc",
+          title: "DETAIL Q & C",
+          sub: "2 indikator Q + 2 indikator C",
+          duration: 5000,
+        },
+        {
+          key: "dm",
+          title: "DETAIL D & M",
+          sub: "2 indikator D + 2 indikator M",
+          duration: 5000,
+        },
+        {
+          key: "se",
+          title: "DETAIL S & E",
+          sub: "2 indikator S + 2 indikator E",
+          duration: 5000,
+        },
+        {
+          key: "ins",
+          title: "INSIGHT",
+          sub: "Top terbaik & terburuk",
+          duration: 5000,
+        },
+      ];
+
+      let modeIndex = 0;
+      let timer = null;
+
+      const elMode = document.getElementById("modeText");
+      const elTitle = document.getElementById("slideTitle");
+      const elSub = document.getElementById("slideSub");
+      const elBody = document.getElementById("slideBody");
+      const elStatus = document.getElementById("statusLine");
+      const elTime = document.getElementById("timeText");
+      const elDate = document.getElementById("dateText");
+
+      function nowClock() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        elTime.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        elDate.textContent = d.toLocaleDateString("id-ID", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+      }
+      setInterval(nowClock, 1000);
+      nowClock();
+
+      // --- helpers ---
+      function toNum(v) {
+        if (v === null || v === undefined) return NaN;
+        if (typeof v === "number") return v;
+        // handle "1,5" -> 1.5
+        const s = String(v).trim().replace(/\s/g, "").replace(",", ".");
+        const n = Number(s);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      function clamp(n, a, b) {
+        return Math.max(a, Math.min(b, n));
+      }
+
+      function isDownGood(indicatorName) {
+        // kalau nanti indikator berubah, ini bisa kamu tambah.
+        // dashboard tetap jalan walau belum lengkap: default up_good.
+        const down = [
+          "Defect",
+          "Defect Rate",
+          "Downtime",
+          "Waktu Respon",
+          "Response",
+          "Insiden",
+          "Near Miss",
+          "Biaya",
+          "Cost",
+          "Komplain",
+          "Retur",
+          "Rework",
+          "MTTR",
+          "Setup",
+          "Delay",
+        ];
+        const s = (indicatorName || "").toLowerCase();
+        return down.some((k) => s.includes(k.toLowerCase()));
+      }
+
+      function percent(target, actual, indicatorName) {
+        const t = toNum(target);
+        const a = toNum(actual);
+        if (!Number.isFinite(t) || !Number.isFinite(a) || t === 0) return NaN;
+
+        // down_good: makin kecil makin bagus
+        if (isDownGood(indicatorName)) {
+          if (a === 0) return 999; // target/0 => perfect (treat as very good)
+          return (t / a) * 100;
+        }
+        return (a / t) * 100;
+      }
+
+      function statusFromPct(p) {
+        if (!Number.isFinite(p)) return { key: "kuning", label: "DATA?" };
+        if (p >= 100) return { key: "hijau", label: "OK" };
+        if (p >= 80) return { key: "kuning", label: "WATCH" };
+        return { key: "merah", label: "PUSH" };
+      }
+
+      function sum(nums) {
+        return nums.reduce((acc, x) => acc + (Number.isFinite(x) ? x : 0), 0);
+      }
+
+      async function fetchJson(url) {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
+        return res.json();
+      }
+
+      // pick 2 latest items per division (by id desc)
+      function pickTop2(rows) {
+        const sorted = [...rows].sort((a, b) => (b.id || 0) - (a.id || 0));
+        const seen = new Set();
+        const out = [];
+        for (const r of sorted) {
+          const key = (r.indicator || "").toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          out.push(r);
+          if (out.length >= 2) break;
+        }
+        return out;
+      }
+
+      function groupBy(rows, key) {
+        const m = {};
+        for (const r of rows) {
+          const k = r[key] ?? "UNKNOWN";
+          (m[k] ||= []).push(r);
+        }
+        return m;
+      }
+
+      function fmt(n) {
+        if (!Number.isFinite(n)) return "-";
+        // tampilkan 1 desimal kalau perlu
+        const s = (Math.round(n * 10) / 10).toString();
+        return s.replace(".", ",");
+      }
+
+      // --- rendering ---
+      function renderAll(summary) {
+        elBody.innerHTML = "";
+        const grid = document.createElement("div");
+        grid.className = "gridAll";
+
+        const order = ["Q", "C", "D", "M", "S", "E"];
+        for (const e of order) {
+          const info = summary[e] || {
+            items: [],
+            score: NaN,
+            status: { key: "kuning", label: "DATA?" },
+            totalTarget: NaN,
+            totalActual: NaN,
+          };
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const top = document.createElement("div");
+          top.className = "cardTop";
+
+          const left = document.createElement("div");
+          const name = document.createElement("div");
+          name.className = "cardName";
+          name.textContent = e;
+          left.appendChild(name);
+
+          const big = document.createElement("div");
+          big.className = "kpiBig";
+          const pct = document.createElement("div");
+          pct.className = `pct ${info.status.key}`;
+          pct.textContent = Number.isFinite(info.score)
+            ? `${fmt(info.score)}%`
+            : "—";
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          meta.innerHTML = `
+          <div>Target: ${fmt(info.totalTarget)}</div>
+          <div>Aktual: ${fmt(info.totalActual)}</div>
+        `;
+          big.appendChild(pct);
+          big.appendChild(meta);
+          left.appendChild(big);
+
+          const badge = document.createElement("div");
+          badge.className = `badge ${info.status.key}`;
+          badge.textContent = info.status.label;
+
+          top.appendChild(left);
+          top.appendChild(badge);
+
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          const fill = document.createElement("div");
+          const w = Number.isFinite(info.score) ? clamp(info.score, 0, 130) : 0;
+          fill.style.width = `${w}%`;
+          fill.style.background =
+            info.status.key === "hijau"
+              ? "rgba(34,197,94,.55)"
+              : info.status.key === "kuning"
+                ? "rgba(245,158,11,.55)"
+                : "rgba(239,68,68,.55)";
+          bar.appendChild(fill);
+
+          const list = document.createElement("div");
+          list.className = "miniList";
+
+          const items = (info.items || []).slice(0, 2);
+          if (items.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "hint";
+            empty.textContent = "Belum ada data untuk elemen ini.";
+            list.appendChild(empty);
+          } else {
+            for (const it of items) {
+              const p = percent(it.target, it.actual, it.indicator);
+              const st = statusFromPct(p);
+              const row = document.createElement("div");
+              row.className = "miniRow";
+              row.innerHTML = `
+              <div class="name">${it.indicator || "-"}</div>
+              <div class="num">T: ${fmt(toNum(it.target))}</div>
+              <div class="num">A: ${fmt(toNum(it.actual))}</div>
+              <div class="chip ${st.key}">${st.label}</div>
+            `;
+              list.appendChild(row);
+            }
+          }
+
+          card.appendChild(top);
+          card.appendChild(bar);
+          card.appendChild(list);
+          grid.appendChild(card);
+        }
+
+        elBody.appendChild(grid);
+      }
+
+      function renderPair(
+        pairTitleLeft,
+        itemsLeft,
+        pairTitleRight,
+        itemsRight,
+      ) {
+        elBody.innerHTML = "";
+        const wrap = document.createElement("div");
+        wrap.className = "pair";
+
+        wrap.appendChild(renderPanel(pairTitleLeft, itemsLeft));
+        wrap.appendChild(renderPanel(pairTitleRight, itemsRight));
+
+        elBody.appendChild(wrap);
+      }
+
+      function renderPanel(title, items) {
+        const panel = document.createElement("div");
+        panel.className = "panel";
+
+        // score
+        const pcts = items
+          .map((r) => percent(r.target, r.actual, r.indicator))
+          .filter(Number.isFinite);
+        const score = pcts.length ? sum(pcts) / pcts.length : NaN;
+        const st = statusFromPct(score);
+
+        const head = document.createElement("div");
+        head.className = "panelHead";
+        head.innerHTML = `
+        <div>
+          <div class="title">${title}</div>
+          <div class="small">2 indikator utama • target vs aktual</div>
+        </div>
+        <div class="badge ${st.key}">${Number.isFinite(score) ? `${fmt(score)}%` : "—"} • ${st.label}</div>
+      `;
+
+        const body = document.createElement("div");
+        body.className = "panelBody";
+
+        // bar chart (2 items)
+        const chart = document.createElement("div");
+        chart.className = "barChart";
+
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "hint";
+          empty.textContent = "Belum ada data untuk panel ini.";
+          body.appendChild(empty);
+        } else {
+          for (const r of items) {
+            const t = toNum(r.target);
+            const a = toNum(r.actual);
+            const p = percent(t, a, r.indicator);
+            const st2 = statusFromPct(p);
+
+            const maxBase = Number.isFinite(t) ? t : Number.isFinite(a) ? a : 1;
+            const widthPct =
+              Number.isFinite(a) && maxBase > 0
+                ? clamp((a / maxBase) * 100, 0, 130)
+                : 0;
+            const item = document.createElement("div");
+            item.className = "barItem";
+
+            const left = document.createElement("div");
+            left.innerHTML = `
+            <div class="label">${r.indicator || "-"}</div>
+            <div class="barNums">
+              <span>T: ${fmt(t)} ${r.unit || ""}</span>
+              <span>A: ${fmt(a)} ${r.unit || ""}</span>
+            </div>
+          `;
+
+            const right = document.createElement("div");
+            const stack = document.createElement("div");
+            stack.className = "barStack";
+
+            const actual = document.createElement("div");
+            actual.className = "actual";
+            actual.style.width = `${widthPct}%`;
+            actual.style.background =
+              st2.key === "hijau"
+                ? "rgba(34,197,94,.55)"
+                : st2.key === "kuning"
+                  ? "rgba(245,158,11,.55)"
+                  : "rgba(239,68,68,.55)";
+            // target line at 100% of base
+            const targetLine = document.createElement("div");
+            targetLine.className = "targetLine";
+            targetLine.style.left = "100%";
+
+            stack.appendChild(actual);
+            stack.appendChild(targetLine);
+
+            const chip = document.createElement("div");
+            chip.className = `chip ${st2.key}`;
+            chip.style.marginTop = "8px";
+            chip.textContent = `${st2.label} • ${Number.isFinite(p) ? fmt(p) + "%" : "—"}`;
+
+            right.appendChild(stack);
+            right.appendChild(chip);
+
+            item.appendChild(left);
+            item.appendChild(right);
+            chart.appendChild(item);
+          }
+          body.appendChild(chart);
+        }
+
+        panel.appendChild(head);
+        panel.appendChild(body);
+        return panel;
+      }
+
+      function renderInsight(ins) {
+        elBody.innerHTML = "";
+        const wrap = document.createElement("div");
+        wrap.className = "insight";
+
+        const left = document.createElement("div");
+        left.className = "insLeft";
+
+        const right = document.createElement("div");
+        right.className = "insRight";
+
+        left.innerHTML = `
+        <div>
+          <div class="panelHead" style="padding:0;border:none;background:transparent">
+            <div>
+              <div class="title">Top Terbaik</div>
+              <div class="small">indikator dengan capaian tertinggi</div>
+            </div>
+            <div class="badge hijau">${fmt(ins.companyAvg)}%</div>
+          </div>
+          <div class="hint">Rata-rata capaian perusahaan (berdasarkan 2 indikator per elemen).</div>
+        </div>
+      `;
+
+        const bestList = document.createElement("div");
+        bestList.className = "list";
+        for (const it of ins.best) {
+          bestList.appendChild(insRow(it));
+        }
+        left.appendChild(bestList);
+
+        right.innerHTML = `
+        <div>
+          <div class="panelHead" style="padding:0;border:none;background:transparent">
+            <div>
+              <div class="title">Top Terburuk</div>
+              <div class="small">indikator yang perlu dipush</div>
+            </div>
+            <div class="badge merah">${ins.weakestElement || "-"}</div>
+          </div>
+          <div class="hint">Elemen terlemah hari ini (berdasarkan skor elemen).</div>
+        </div>
+      `;
+
+        const worstList = document.createElement("div");
+        worstList.className = "list";
+        for (const it of ins.worst) {
+          worstList.appendChild(insRow(it));
+        }
+        right.appendChild(worstList);
+
+        elBody.appendChild(wrap);
+        wrap.appendChild(left);
+        wrap.appendChild(right);
+      }
+
+      function insRow(it) {
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+        <div class="n">[${it.division}] ${it.indicator}</div>
+        <div class="v">T: ${fmt(toNum(it.target))}</div>
+        <div class="v">A: ${fmt(toNum(it.actual))}</div>
+        <div class="s ${it.status.key}">${it.status.label}</div>
+      `;
+        return row;
+      }
+
+      // --- data prep ---
+      async function buildAllSummary() {
+        const rows = await fetchJson(`${API}/kpis`);
+        const byDiv = groupBy(rows, "division");
+
+        const summary = {};
+        const divisions = ["Q", "C", "D", "M", "S", "E"];
+
+        for (const d of divisions) {
+          const top2 = pickTop2(byDiv[d] || []);
+          const pcts = top2
+            .map((r) => percent(r.target, r.actual, r.indicator))
+            .filter(Number.isFinite);
+          const score = pcts.length ? sum(pcts) / pcts.length : NaN;
+          const st = statusFromPct(score);
+
+          const tSum = sum(top2.map((r) => toNum(r.target)));
+          const aSum = sum(top2.map((r) => toNum(r.actual)));
+
+          summary[d] = {
+            items: top2,
+            score,
+            status: st,
+            totalTarget: Number.isFinite(tSum) ? tSum : NaN,
+            totalActual: Number.isFinite(aSum) ? aSum : NaN,
+          };
+        }
+        return { summary, rows };
+      }
+
+      async function buildPair(leftDiv, rightDiv) {
+        const [l, r] = await Promise.all([
+          fetchJson(`${API}/kpis?division=${encodeURIComponent(leftDiv)}`),
+          fetchJson(`${API}/kpis?division=${encodeURIComponent(rightDiv)}`),
+        ]);
+        return {
+          left: pickTop2(l),
+          right: pickTop2(r),
+        };
+      }
+
+      function buildInsightFromAll(allSummary, allRows) {
+        // candidates from ALL rows, sort by pct desc/asc
+        const enriched = allRows
+          .map((r) => {
+            const p = percent(r.target, r.actual, r.indicator);
+            const st = statusFromPct(p);
+            return { ...r, pct: p, status: st };
+          })
+          .filter((x) => Number.isFinite(x.pct));
+
+        const best = [...enriched].sort((a, b) => b.pct - a.pct).slice(0, 3);
+        const worst = [...enriched].sort((a, b) => a.pct - b.pct).slice(0, 3);
+
+        const divisions = ["Q", "C", "D", "M", "S", "E"];
+        const scores = divisions
+          .map((d) => allSummary[d]?.score)
+          .filter(Number.isFinite);
+        const companyAvg = scores.length ? sum(scores) / scores.length : NaN;
+
+        // weakest element
+        let weakestElement = "-";
+        let weakestScore = Infinity;
+        for (const d of divisions) {
+          const sc = allSummary[d]?.score;
+          if (Number.isFinite(sc) && sc < weakestScore) {
+            weakestScore = sc;
+            weakestElement = d;
+          }
+        }
+
+        return { best, worst, companyAvg, weakestElement };
+      }
+
+      // --- cycle ---
+      async function renderMode() {
+        const mode = MODES[modeIndex];
+        elMode.textContent = mode.key.toUpperCase();
+        elTitle.textContent = mode.title;
+        elSub.textContent = mode.sub;
+
+        try {
+          elStatus.textContent = "Mengambil data…";
+          if (mode.key === "all") {
+            const { summary, rows } = await buildAllSummary();
+            renderAll(summary);
+            const ok = Object.values(summary).filter((x) =>
+              Number.isFinite(x.score),
+            ).length;
+            elStatus.textContent = `ALL: ${ok}/6 elemen punya data • sumber: /kpis`;
+          } else if (mode.key === "qc") {
+            const pair = await buildPair("Q", "C");
+            renderPair("Q", pair.left, "C", pair.right);
+            elStatus.textContent = `QC: /kpis?division=Q + /kpis?division=C`;
+          } else if (mode.key === "dm") {
+            const pair = await buildPair("D", "M");
+            renderPair("D", pair.left, "M", pair.right);
+            elStatus.textContent = `DM: /kpis?division=D + /kpis?division=M`;
+          } else if (mode.key === "se") {
+            const pair = await buildPair("S", "E");
+            renderPair("S", pair.left, "E", pair.right);
+            elStatus.textContent = `SE: /kpis?division=S + /kpis?division=E`;
+          } else if (mode.key === "ins") {
+            const { summary, rows } = await buildAllSummary();
+            const ins = buildInsightFromAll(summary, rows);
+            renderInsight(ins);
+            elStatus.textContent = `INSIGHT: Top 3 terbaik/terburuk + elemen terlemah`;
+          }
+        } catch (err) {
+          elBody.innerHTML = `<div class="hint">Gagal ambil data dari backend. Pastikan Flask hidup dan CORS sudah benar.<br><br><b>${String(err)}</b></div>`;
+          elStatus.textContent = "Error: backend tidak bisa diakses.";
+        }
+
+        clearTimeout(timer);
+        timer = setTimeout(nextMode, mode.duration);
+      }
+
+      function nextMode() {
+        modeIndex = (modeIndex + 1) % MODES.length;
+        renderMode();
+      }
+
+      // start
+      renderMode();
+    </script>
+  </body>
+</html>

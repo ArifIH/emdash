@@ -1,0 +1,5 @@
+indicator;target;actual;unit;period_type
+Ketepatan Pengiriman;95;97;persen;daily
+Waktu Respon Order;24;30;jam;weekly
+Jumlah Order Terkirim;120;118;unit;daily
+Komplain Pengiriman;2;4;kasus;monthly

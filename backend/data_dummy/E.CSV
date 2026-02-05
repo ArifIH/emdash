@@ -1,0 +1,5 @@
+indicator;target;actual;unit;period_type
+Produktivitas Teknisi;8;7;pekerjaan;daily
+Biaya Servis per Unit;500;620;ribu;monthly
+Utilisasi Alat Uji;90;88;persen;weekly
+Waktu Setup Alat;30;45;menit;daily

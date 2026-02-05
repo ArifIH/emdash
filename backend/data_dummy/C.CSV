@@ -1,0 +1,5 @@
+indicator;target;actual;unit;period_type
+Tingkat Kelulusan Uji Alat;98;96;persen;daily
+Defect Rate Produksi;2;3;persen;daily
+Jumlah Retur Alat;1;2;unit;weekly
+Waktu Rework Rata-rata;4;6;jam;weekly

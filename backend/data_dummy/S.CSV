@@ -1,0 +1,5 @@
+indicator;target;actual;unit;period_type
+Insiden K3;0;1;kasus;monthly
+Kepatuhan APD;100;94;persen;daily
+Near Miss Report;2;3;kasus;weekly
+Pelatihan Safety;4;3;sesi;monthly
